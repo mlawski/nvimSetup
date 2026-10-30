@@ -9,8 +9,9 @@ This repository contains:
 - symlink creation (so Neovim always loads this repo as its config)
 - installation of required CLI tools (ripgrep, fd, fzf)
 - plugin management via **lazy.nvim**
-- ready-to-use IDE setup for **C++**, **Lua**, **Python**, and **FASTBuild** (`.bff`)
-- **Mason** for easy management of LSP servers, DAP, linters, and formatters
+- ready-to-use IDE setup for **C++**, **Lua**, **Python**, **Rust**, and **FASTBuild** (`.bff`)
+- **DAP** debugging support for **C/C++**, **Rust** (`codelldb`) and **Python** (`debugpy`) via `nvim-dap` / `nvim-dap-ui`
+- **Mason** for easy management of LSP servers, DAP adapters, linters, and formatters
 
 ---
 
@@ -37,17 +38,21 @@ This repository contains:
   - C / C++ (`clangd`)
   - Lua (`lua_ls`)
   - Python (`pyright`)
+  - Rust (`rust-analyzer`)
 - **C++ Development Tools**:
   - Out-of-class definition and Rule of 3/5 generation via **nvim-treesitter-cpp-tools**
   - Native header/source file switching via `clangd`
-- **Telescope** (with native FZF speedup) for fast file and buffer navigation
+- Fuzzy finding for fast file and buffer navigation (selected automatically per OS, same keymaps):
+  - Linux/macOS: **Telescope** (with native FZF speedup, requires `make`)
+  - Windows: **fzf-lua**
 - **nvim-cmp** for autocompletion
 - **Nerd Fonts auto-install**
+- **Debug Adapter Protocol (DAP)** for C/C++, Rust, and Python with `nvim-dap` + `nvim-dap-ui`
 - **Automatic LSP and formatter installation** via Mason Tool Installer
 - **neo-tree** file explorer
 - **Treesitter** for advanced syntax highlighting and code structure
 - **FASTBuild** (`.bff`) support via custom tree-sitter parser with query-based syntax highlighting
-- **conform.nvim** for multi-language formatting (`clang-format`, `stylua`, `black`, `prettier`)
+- **conform.nvim** for multi-language formatting (`clang-format`, `stylua`, `black`, `rustfmt`, `prettier`)
 - **gitsigns** for inline Git blame and hunk management
 - **vim-fugitive + diffview** for advanced Git integration
 - **lualine** statusline
@@ -119,12 +124,15 @@ nvim
 - **Neovim** 0.9+ (0.10+ recommended)
 - **Git**
 - A **Nerd Font** compatible terminal (e.g., JetBrainsMono Nerd Font)
+- **Rust toolchain** (`rustup` / `cargo`) — only for Rust development (builds and clippy checks)
 
 ---
 
 ## ⌨️ Keybindings
 
 **Note:** The `<leader>` key is set to `Space`.
+
+**Note:** The `<leader>f*` finder keymaps use Telescope on Linux/macOS and fzf-lua on Windows.
 
 ### General & Navigation
 | Action | Key |
@@ -163,7 +171,6 @@ nvim
 | Implement pure virtual functions | `<leader>cpc` | Normal |
 | Generate Rule of 3 | `<leader>c3` | Visual |
 | Generate Rule of 5 | `<leader>c5` | Visual |
-| Funcy: Function operations | `<leader>cf` | Normal |
 
 ### Git & Diffview
 | Action | Key |
@@ -176,6 +183,20 @@ nvim
 | Open Diffview | `<leader>dv` |
 | Close Diffview | `<leader>dc` |
 | File history | `<leader>dh` |
+
+### Debug (DAP)
+| Action | Key |
+| :--- | :--- |
+| Start/Continue | `F5` |
+| Step over | `F10` |
+| Step into | `F11` |
+| Step out | `F12` |
+| Toggle breakpoint | `<leader>db` |
+| Conditional breakpoint | `<leader>dBe` |
+| Hit condition breakpoint | `<leader>dBc` |
+| Pause | `<leader>dp` |
+| Terminate | `<leader>dD` |
+| Toggle DAP UI | `<leader>dd` |
 
 ### Markdown
 | Action | Key |
@@ -195,6 +216,9 @@ Uses `lua_ls` (Lua Language Server). Formatted automatically with `stylua`.
 
 ### Python
 Uses `pyright` for type checking and IntelliSense. Formatted automatically with `black`.
+
+### Rust
+Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Formatted automatically with `rustfmt`.
 
 ### FASTBuild (`.bff`)
 Syntax highlighting powered by a custom tree-sitter parser (`tree-sitter-fastbuild`). Installed automatically during setup via both the Linux and Windows installers.
@@ -220,4 +244,4 @@ Ensure the symlink points to your `nvimSetup/nvim` directory:
 If icons look broken or squares appear -> configure your terminal emulator to use **JetBrainsMono Nerd Font** (or any compatible Nerd Font).
 
 ### LSP Errors
-If `clangd`, `lua_ls`, or `pyright` are not found, run `:Mason` inside Neovim to check their installation status, or rerun your system installation script.
+If `clangd`, `lua_ls`, `rust-analyzer`, or `pyright` are not found, run `:Mason` inside Neovim to check their installation status, or rerun your system installation script.

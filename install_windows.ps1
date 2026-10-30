@@ -41,7 +41,7 @@ if (Get-Command scoop -ErrorAction SilentlyContinue) {
     scoop install python          # for Black
     pip install black
 } else {
-    Write-Host "Scoop is not installed — skipping dependency installation."
+    Write-Host "Scoop is not installed - skipping dependency installation."
     Write-Host "Install Scoop with:"
     Write-Host 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser'
     Write-Host 'iwr -useb get.scoop.sh | iex'
@@ -63,4 +63,4 @@ if (Test-Path $queriesDest) {
 }
 New-Item -ItemType Junction -Path $queriesDest -Target (Join-Path $fastbuildTsDir "queries\fastbuild") | Out-Null
 
-Write-Host "Installation complete — launch Neovim."
+Write-Host "Installation complete - launch Neovim."
