@@ -205,7 +205,10 @@ return {
                     "clang-format",
                     "ruff",
                     "prettier",
-                    "rustfmt",
+                    -- rustfmt is intentionally NOT installed via Mason: it was
+                    -- removed from the mason-registry, and requesting it makes
+                    -- mason-tool-installer error on startup. It ships with the
+                    -- Rust toolchain instead — install via `rustup component add rustfmt`.
                 },
                 auto_update = false,
                 run_on_start = true,

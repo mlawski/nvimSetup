@@ -219,7 +219,7 @@ Uses `lua_ls` (Lua Language Server). Formatted automatically with `stylua`.
 Uses `pyright` for type checking and IntelliSense. Formatted automatically with `ruff`.
 
 ### Rust
-Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Formatted automatically with `rustfmt`.
+Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Formatted automatically with `rustfmt` — this ships with the Rust toolchain (install via `rustup component add rustfmt`; it is not installed by Mason).
 
 ### FASTBuild (`.bff`)
 Syntax highlighting powered by a custom tree-sitter parser (`tree-sitter-fastbuild`). Installed automatically during setup via both the Linux and Windows installers.
