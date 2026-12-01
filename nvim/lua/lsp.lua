@@ -2,12 +2,8 @@
 --  LSP CONFIG (Neovim 0.11+)
 -- ============================
 
--- 1. Capabilities integration with nvim-cmp (safe load)
-local capabilities = vim.tbl_deep_extend(
-    "force",
-    vim.lsp.protocol.make_client_capabilities(),
-    require("cmp_nvim_lsp").default_capabilities()
-)
+-- 1. Capabilities integration with blink.cmp (loaded eagerly via lazy = false)
+local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 -- 2. on_attach – buffer-local keymaps
 local on_attach = function(_, bufnr)
@@ -75,7 +71,7 @@ vim.lsp.config("rust_analyzer", {
     capabilities = capabilities,
     on_attach = on_attach,
     settings = {
-        ["rust-analyzer"] = {
+        ["rust_analyzer"] = {
             cargo = {
                 allFeatures = true,
             },

@@ -45,14 +45,14 @@ This repository contains:
 - Fuzzy finding for fast file and buffer navigation (selected automatically per OS, same keymaps):
   - Linux/macOS: **Telescope** (with native FZF speedup, requires `make`)
   - Windows: **fzf-lua**
-- **nvim-cmp** for autocompletion
+- **blink.cmp** for autocompletion
 - **Nerd Fonts auto-install**
 - **Debug Adapter Protocol (DAP)** for C/C++, Rust, and Python with `nvim-dap` + `nvim-dap-ui`
 - **Automatic LSP and formatter installation** via Mason Tool Installer
 - **neo-tree** file explorer
 - **Treesitter** for advanced syntax highlighting and code structure
 - **FASTBuild** (`.bff`) support via custom tree-sitter parser with query-based syntax highlighting
-- **conform.nvim** for multi-language formatting (`clang-format`, `stylua`, `black`, `rustfmt`, `prettier`)
+- **conform.nvim** for multi-language formatting (`clang-format`, `stylua`, `ruff`, `rustfmt`, `prettier`)
 - **gitsigns** for inline Git blame and hunk management
 - **vim-fugitive + diffview** for advanced Git integration
 - **lualine** statusline
@@ -86,7 +86,7 @@ This will:
   - lua-language-server
   - LLVM (clangd + clang-format)
   - stylua
-  - python + black
+  - python + ruff
    - JetBrainsMono Nerd Font
 - clone & link `tree-sitter-fastbuild` queries into `nvim/after/queries/fastbuild`
 - prepare Neovim for first launch
@@ -107,7 +107,7 @@ chmod +x install_linux.sh
 ```
 - installs ripgrep, fd, fzf
 - installs clangd, clang-format
-- installs stylua, black
+- installs stylua, ruff
 - installs Nerd Fonts
 - clones `tree-sitter-fastbuild` and creates symlinks in `nvim/after/queries/fastbuild`
 
@@ -215,7 +215,7 @@ Uses `clangd` for diagnostics, completion, and source/header navigation. Formatt
 Uses `lua_ls` (Lua Language Server). Formatted automatically with `stylua`.
 
 ### Python
-Uses `pyright` for type checking and IntelliSense. Formatted automatically with `black`.
+Uses `pyright` for type checking and IntelliSense. Formatted automatically with `ruff`.
 
 ### Rust
 Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Formatted automatically with `rustfmt`.

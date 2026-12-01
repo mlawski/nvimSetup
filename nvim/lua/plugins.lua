@@ -166,6 +166,23 @@ return {
         "neovim/nvim-lspconfig",
     },
 
+    -- Completion (loaded eagerly: lsp.lua needs its capabilities at startup)
+    {
+        "saghen/blink.cmp",
+        -- v2 needs this companion package (fuzzy matching + shared runtime)
+        dependencies = { "saghen/blink.lib" },
+        lazy = false,
+        -- Build the Rust fuzzy-matcher library on install/update. pwait()
+        -- swallows failures so machines without a Rust toolchain still get
+        -- the working Lua fallback (with a startup tip).
+        build = function()
+            require("blink.cmp").build():pwait()
+        end,
+        -- The built-in "default" keymap preset already binds <C-n>/<C-p> to
+        -- select_next/select_prev, so no custom keymaps are needed.
+        opts = {},
+    },
+
     -- LSP
     {
         "williamboman/mason.nvim",
@@ -190,7 +207,7 @@ return {
                 ensure_installed = {
                     "stylua",
                     "clang-format",
-                    "black",
+                    "ruff",
                     "prettier",
                 },
                 auto_update = false,
@@ -229,7 +246,7 @@ return {
                     lua = { "stylua" },
                     cpp = { "clang-format" },
                     c = { "clang-format" },
-                    python = { "black" },
+                    python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
                     rust = { "rustfmt" },
                     markdown = { "prettier" },
                     json = { "prettier" },

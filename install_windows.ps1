@@ -38,8 +38,8 @@ if (Get-Command scoop -ErrorAction SilentlyContinue) {
     scoop install lua-language-server
     scoop install llvm            # contains clangd + clang-format
     scoop install stylua
-    scoop install python          # for Black
-    pip install black
+    scoop install python          # for Ruff
+    pip install ruff
 } else {
     Write-Host "Scoop is not installed - skipping dependency installation."
     Write-Host "Install Scoop with:"
