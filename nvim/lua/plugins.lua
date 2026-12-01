@@ -156,7 +156,6 @@ return {
                 pattern = "fastbuild",
                 callback = function()
                     pcall(vim.treesitter.start)
-                    print("ts started")
                 end,
             })
         end,
@@ -203,6 +202,7 @@ return {
                     "clang-format",
                     "ruff",
                     "prettier",
+                    "rustfmt",
                 },
                 auto_update = false,
                 run_on_start = true,

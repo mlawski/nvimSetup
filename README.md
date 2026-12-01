@@ -122,7 +122,7 @@ nvim
 
 ## 🔧 Requirements
 
-- **Neovim** 0.9+ (0.10+ recommended)
+- **Neovim** 0.11+ (required — the LSP configs use the built-in `vim.lsp.config` / `vim.lsp.enable` API)
 - **Git**
 - A **Nerd Font** compatible terminal (e.g., JetBrainsMono Nerd Font)
 - **Rust toolchain** (`rustup` / `cargo`) — only for Rust development (builds and clippy checks)
