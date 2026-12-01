@@ -33,7 +33,8 @@ This repository contains:
 # 🚀 Features
 
 - **lazy.nvim** plugin manager (auto‑bootstrap)
-- **Mason** for managing LSP, DAP, linters, and formatters
+- **LSP server configs defined in Lua** (Neovim 0.11+ `vim.lsp.config` API) — no lspconfig plugin needed; server binaries are installed via Mason
+- **Mason** for managing DAP adapters, linters, and formatters
 - **LSP Support** for:
   - C / C++ (`clangd`)
   - Lua (`lua_ls`)
@@ -48,7 +49,7 @@ This repository contains:
 - **blink.cmp** for autocompletion
 - **Nerd Fonts auto-install**
 - **Debug Adapter Protocol (DAP)** for C/C++, Rust, and Python with `nvim-dap` + `nvim-dap-ui`
-- **Automatic LSP and formatter installation** via Mason Tool Installer
+- **Automatic tool installation** (LSP servers + stylua, clang-format, ruff, prettier) via Mason Tool Installer
 - **neo-tree** file explorer
 - **Treesitter** for advanced syntax highlighting and code structure
 - **FASTBuild** (`.bff`) support via custom tree-sitter parser with query-based syntax highlighting
@@ -228,7 +229,7 @@ Syntax highlighting powered by a custom tree-sitter parser (`tree-sitter-fastbui
 ## 🧪 First Launch & Setup
 
 1. Run `nvim`.
-2. Wait for `lazy.nvim` and `mason-tool-installer` to finish downloading plugins and language servers.
+2. Wait for `lazy.nvim` and `mason-tool-installer` to finish downloading plugins, LSP server binaries, and formatters.
 3. Restart Neovim to ensure everything is loaded correctly.
 
 ---
@@ -244,4 +245,4 @@ Ensure the symlink points to your `nvimSetup/nvim` directory:
 If icons look broken or squares appear -> configure your terminal emulator to use **JetBrainsMono Nerd Font** (or any compatible Nerd Font).
 
 ### LSP Errors
-If `clangd`, `lua_ls`, `rust-analyzer`, or `pyright` are not found, run `:Mason` inside Neovim to check their installation status, or rerun your system installation script.
+LSP servers (`clangd`, `lua_ls`, `rust-analyzer`, `pyright`) are installed by Mason on first run (see `ensure_installed` in `nvim/lua/plugins.lua`). If one is missing, run `:MasonToolsInstall` to install/update tools, then check status with `:checkhealth vim.lsp`.

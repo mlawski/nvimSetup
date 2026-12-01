@@ -162,10 +162,6 @@ return {
         end,
     },
 
-    {
-        "neovim/nvim-lspconfig",
-    },
-
     -- Completion (loaded eagerly: lsp.lua needs its capabilities at startup)
     {
         "saghen/blink.cmp",
@@ -183,7 +179,9 @@ return {
         opts = {},
     },
 
-    -- LSP
+    -- LSP server configs are defined in nvim/lua/lsp.lua (vim.lsp.enable).
+    -- This Neovim build ships no built-in server defaults, so Mason installs
+    -- the server binaries below alongside the formatters.
     {
         "williamboman/mason.nvim",
         config = function()
@@ -191,20 +189,16 @@ return {
         end,
     },
     {
-        "williamboman/mason-lspconfig.nvim",
-        dependencies = { "williamboman/mason.nvim" },
-        config = function()
-            require("mason-lspconfig").setup {
-                ensure_installed = { "lua_ls", "clangd", "pyright", "rust_analyzer" },
-                automatic_enable = false,
-            }
-        end,
-    },
-    {
         "WhoIsSethDaniel/mason-tool-installer.nvim",
         config = function()
             require("mason-tool-installer").setup {
                 ensure_installed = {
+                    -- LSP servers (binaries used by the configs in nvim/lua/lsp.lua)
+                    "lua-language-server",
+                    "clangd",
+                    "pyright",
+                    "rust-analyzer",
+                    -- Formatters
                     "stylua",
                     "clang-format",
                     "ruff",

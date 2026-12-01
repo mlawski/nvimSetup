@@ -46,8 +46,23 @@ local on_attach = function(_, bufnr)
     })
 end
 
--- 3. Server configurations
+-- 3. Binary resolver – prefer a server found on PATH, fall back to Mason's bin dir
+local function resolve_bin(name)
+    local path = vim.fn.exepath(name)
+    if path ~= "" then
+        return path
+    end
+    local exe = vim.fn.has "win32" == 1 and (name .. ".cmd") or name
+    return vim.fn.stdpath("data") .. "/mason/bin/" .. exe
+end
+
+-- 4. Server configurations
+-- This Neovim build ships no built-in server defaults, so cmd/filetypes/root
+-- markers are defined explicitly here. Binaries come from Mason (see plugins.lua).
 vim.lsp.config("lua_ls", {
+    cmd = { resolve_bin("lua-language-server") },
+    filetypes = { "lua", "luau" },
+    root_markers = { ".luacheckrc", ".git" },
     capabilities = capabilities,
     on_attach = on_attach,
     settings = {
@@ -58,16 +73,25 @@ vim.lsp.config("lua_ls", {
 })
 
 vim.lsp.config("clangd", {
+    cmd = { resolve_bin("clangd") },
+    filetypes = { "c", "cpp", "objcpp", "cuda" },
+    root_markers = { "compile_commands.json", "compile_flags.txt", ".git" },
     capabilities = capabilities,
     on_attach = on_attach,
 })
 
 vim.lsp.config("pyright", {
+    cmd = { resolve_bin("pyright-langserver"), "--stdio" },
+    filetypes = { "python" },
+    root_markers = { "pyproject.toml", "requirements.txt", "setup.py", "pyrightconfig.json", ".git" },
     capabilities = capabilities,
     on_attach = on_attach,
 })
 
 vim.lsp.config("rust_analyzer", {
+    cmd = { resolve_bin("rust-analyzer") },
+    filetypes = { "rust" },
+    root_markers = { "rust-project.json", "Cargo.toml", ".git" },
     capabilities = capabilities,
     on_attach = on_attach,
     settings = {
@@ -82,5 +106,5 @@ vim.lsp.config("rust_analyzer", {
     },
 })
 
--- 4. Enable servers
+-- 5. Enable servers
 vim.lsp.enable({ "lua_ls", "clangd", "pyright", "rust_analyzer" })
