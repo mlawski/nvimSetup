@@ -155,7 +155,10 @@ return {
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = "fastbuild",
                 callback = function()
-                    pcall(vim.treesitter.start)
+                    local buf = vim.api.nvim_get_current_buf()
+                    if not vim.treesitter.highlighter.active[buf] then
+                        pcall(vim.treesitter.start)
+                    end
                 end,
             })
         end,
