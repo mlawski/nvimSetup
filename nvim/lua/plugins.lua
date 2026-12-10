@@ -55,7 +55,12 @@ return {
         },
         config = function()
             require("neo-tree").setup {
-                window = { position = "right", width = 32 },
+                window = {
+                    position = "float",
+                    -- Float size is optional: neo-tree defaults to width=60,
+                    -- height=80%. Override with:
+                    -- popup = { size = { width = 30, height = "80%" } },
+                },
                 filesystem = {
                     follow_current_file = {
                         enabled = true,
@@ -68,6 +73,26 @@ return {
                 },
             }
         end,
+    },
+
+    -- Yazi file manager (enabled only where the yazi binary is installed)
+    {
+        "mikavilpas/yazi.nvim",
+        version = "*",
+        cond = vim.fn.executable("yazi") == 1,
+        event = "VeryLazy",
+        dependencies = {
+            { "nvim-lua/plenary.nvim", lazy = true },
+        },
+        keys = {
+            { "<leader>-", mode = { "n", "v" }, "<cmd>Yazi<cr>", desc = "Yazi: Open at current file" },
+            { "<leader>cw", "<cmd>Yazi cwd<cr>", desc = "Yazi: Open in working directory" },
+            { "<c-up>", "<cmd>Yazi toggle<cr>", desc = "Yazi: Toggle/resume last session" },
+        },
+        opts = {
+            open_for_directories = false,
+            keymaps = { show_help = "<f1>" },
+        },
     },
 
     -- Fuzzy finder: fzf-lua on Windows (telescope-fzf-native needs make), Telescope elsewhere
