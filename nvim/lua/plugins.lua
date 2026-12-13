@@ -201,9 +201,15 @@ return {
         build = function()
             require("blink.cmp").build():pwait()
         end,
-        -- The built-in "default" keymap preset already binds <C-n>/<C-p> to
-        -- select_next/select_prev, so no custom keymaps are needed.
-        opts = {},
+        -- Keymaps: "super-tab" preset makes Tab accept the highlighted item
+        -- (and jump snippet tab-stops when a snippet is active), plus
+        -- Enter-to-accept to match the VS Code/Zed convention.
+        opts = {
+            keymap = {
+                preset = "super-tab",
+                ["<CR>"] = { "select_and_accept", "fallback" },
+            },
+        },
     },
 
     -- LSP server configs are defined in nvim/lua/lsp.lua (vim.lsp.enable).

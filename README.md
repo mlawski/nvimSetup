@@ -165,6 +165,18 @@ nvim
 | Next Diagnostic | `]d` |
 | Switch source/header (.h/.cpp) | `<leader>lh` |
 
+### Completion (blink.cmp)
+| Action | Key |
+| :--- | :--- |
+| Accept suggestion | `<CR>` or `<Tab>` |
+| Next suggestion | `<C-n>` / `<Down>` |
+| Previous suggestion | `<C-p>` / `<Up>` |
+| Trigger completion | `<C-Space>` |
+| Cancel completion | `<C-e>` |
+| Signature help | `<C-k>` |
+
+All insert-mode. When a snippet with tab-stops is active, `<Tab>` / `<S-Tab>` jump between tab-stops instead.
+
 ### C++ Tools
 | Action | Key | Mode |
 | :--- | :--- | :--- |
