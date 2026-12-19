@@ -29,10 +29,17 @@ end
 -- neo-tree
 map("n", "<leader>e", ":Neotree toggle<CR>", opts)
 
+-- Yazi (only where the yazi binary is installed, see plugins.lua)
+if vim.fn.executable "yazi" == 1 then
+    map({ "n", "v" }, "<leader>-", "<cmd>Yazi<cr>", { desc = "Yazi: Open at current file" })
+    map("n", "<leader>cw", "<cmd>Yazi cwd<cr>", { desc = "Yazi: Open in working directory" })
+    map("n", "<c-up>", "<cmd>Yazi toggle<cr>", { desc = "Yazi: Toggle/resume last session" })
+end
+
 -- buffers
 map("n", "<Tab>", ":bnext<CR>", opts)
 map("n", "<S-Tab>", ":bprevious<CR>", opts)
-map("n", "<leader>c", ":bd<CR>", opts)
+map("n", "<leader>cc", ":bd<CR>", { desc = "Close buffer", noremap = true, silent = true })
 
 -- Fugitive
 map("n", "<leader>gs", ":G<CR>", { desc = "Git status" }, opts)
@@ -59,6 +66,74 @@ map("v", "<leader>cpd", ":TSCppImplWrite<CR>", { desc = "C++: Generate out-of-cl
 map("n", "<leader>cpc", ":TSCppMakeConcreteClass<CR>", { desc = "C++: Implement pure virtual functions", silent = true })
 map("v", "<leader>c3", ":TSCppRuleOf3<CR>", { desc = "C++: Generate Rule of 3", silent = true })
 map("v", "<leader>c5", ":TSCppRuleOf5<CR>", { desc = "C++: Generate Rule of 5", silent = true })
+
+-- clangd_extensions (C/C++ buffers only)
+map({ "n", "x" }, "<leader>cx", ":ClangdAST<CR>", { desc = "clangd: Show AST (line/selection)", silent = true })
+map("n", "<leader>ct", "<cmd>ClangdTypeHierarchy<cr>", { desc = "clangd: Type hierarchy" })
+map("n", "<leader>ci", "<cmd>ClangdSymbolInfo<cr>", { desc = "clangd: Symbol info" })
+map("n", "<leader>cm", "<cmd>ClangdMemoryUsage<cr>", { desc = "clangd: Memory usage" })
+
+-- ============================
+--  TREESITTER
+-- ============================
+
+-- Sticky context: jump up to the enclosing function/class shown at the top
+map("n", "[x", function()
+    require("treesitter-context").go_to_context(vim.v.count1)
+end, { desc = "Jump to context (enclosing scope)" })
+
+-- Text objects: e.g. daf (delete function), vic (select class body), cia (change parameter)
+local textobjects = {
+    { "af", "@function.outer", "function" },
+    { "if", "@function.inner", "function body" },
+    { "ac", "@class.outer", "class" },
+    { "ic", "@class.inner", "class body" },
+    { "aa", "@parameter.outer", "parameter" },
+    { "ia", "@parameter.inner", "parameter (inner)" },
+}
+for _, o in ipairs(textobjects) do
+    map({ "x", "o" }, o[1], function()
+        require("nvim-treesitter-textobjects.select").select_textobject(o[2], "textobjects")
+    end, { desc = "TS: " .. o[3] })
+end
+
+-- Motions between functions/classes
+local motions = {
+    { "]f", "goto_next_start", "@function.outer", "Next function" },
+    { "[f", "goto_previous_start", "@function.outer", "Previous function" },
+    { "]k", "goto_next_start", "@class.outer", "Next class" },
+    { "[k", "goto_previous_start", "@class.outer", "Previous class" },
+}
+for _, m in ipairs(motions) do
+    map({ "n", "x", "o" }, m[1], function()
+        require("nvim-treesitter-textobjects.move")[m[2]](m[3], "textobjects")
+    end, { desc = "TS: " .. m[4] })
+end
+
+-- ============================
+--  TOOLS (overseer, trouble, aerial, which-key)
+-- ============================
+
+-- Overseer (tasks)
+map("n", "<leader>or", "<cmd>OverseerRun<cr>", { desc = "Overseer: Run task" })
+map("n", "<leader>ot", "<cmd>OverseerToggle<cr>", { desc = "Overseer: Toggle task list" })
+map("n", "<leader>oa", "<cmd>OverseerTaskAction<cr>", { desc = "Overseer: Task action" })
+
+-- Trouble
+map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Trouble: Workspace diagnostics" })
+map("n", "<leader>xb", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Trouble: Buffer diagnostics" })
+map("n", "<leader>xs", "<cmd>Trouble symbols toggle focus=false<cr>", { desc = "Trouble: Symbols" })
+map("n", "<leader>xr", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "Trouble: LSP defs/refs" })
+map("n", "<leader>xq", "<cmd>Trouble qflist toggle<cr>", { desc = "Trouble: Quickfix list" })
+
+-- Aerial (code outline)
+map("n", "<leader>a", "<cmd>AerialToggle<cr>", { desc = "Aerial: Toggle outline" })
+map("n", "<leader>A", "<cmd>AerialNavToggle<cr>", { desc = "Aerial: Floating nav" })
+
+-- which-key
+map("n", "<leader>?", function()
+    require("which-key").show { global = false }
+end, { desc = "Buffer-local keymaps" })
 
 -- ============================
 --  DAP (Debug)

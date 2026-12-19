@@ -1,0 +1,111 @@
+# Naming conventions (Id prefix — idengine's id convention, capitalized) + modernization; whitespace is clang-format's job.
+# Note: `readability-identifier-naming` ignore-regexps use fullmatch semantics (no ^$ needed).
+# Third-party code (thirdparty/**, vendor/**) is excluded — vendored/submodule code is never fixed.
+Checks: >
+  -*,
+  readability-identifier-naming,
+  readability-braces-around-statements,
+  readability-redundant-declaration,
+  readability-redundant-member-init,
+  modernize-redundant-void-arg,
+  modernize-use-nullptr,
+  modernize-use-override,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-reserved-identifier,
+  performance-*,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  -misc-use-internal-linkage,
+  -misc-use-anonymous-namespace,
+  -performance-enum-size
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: '.*(thirdparty|vendor).*'   # thirdparty/** and vendor/** are external — never touch
+FormatStyle: file
+
+CheckOptions:
+  # Id prefix for classes / structs / unions (IdGame, IdVec3 — idengine's id
+  #     convention, capitalized). Ignore-regexp is FULLMATCH, so the *Impl pimpl
+  #     exemption needs a wildcard.
+  - { key: readability-identifier-naming.ClassCase,            value: CamelCase }
+  - { key: readability-identifier-naming.ClassPrefix,          value: Id }
+  - { key: readability-identifier-naming.ClassIgnoredRegexp,   value: '.*Impl' }
+  - { key: readability-identifier-naming.AbstractClassCase,    value: CamelCase }
+  - { key: readability-identifier-naming.AbstractClassPrefix,  value: Id }
+  - { key: readability-identifier-naming.StructCase,           value: CamelCase }
+  - { key: readability-identifier-naming.StructPrefix,         value: Id }
+  # Structs mirror the Class exemptions (structs have their own option group — a
+  # Class-only exemption is silently ignored for `struct`).
+  - { key: readability-identifier-naming.StructIgnoredRegexp, value: '.*Impl' }
+  - { key: readability-identifier-naming.UnionCase,            value: CamelCase }
+  - { key: readability-identifier-naming.UnionPrefix,          value: Id }
+
+  # enum class + PascalCase type, no _t suffix
+  - { key: readability-identifier-naming.EnumCase,             value: CamelCase }
+  - { key: readability-identifier-naming.ScopedEnumCase,       value: CamelCase }
+  - { key: readability-identifier-naming.EnumIgnoredRegexp,    value: 'API' }
+
+  # enum constants — PascalCase. Asset-format caveat: never reorder/insert values;
+  #     renames may need EnumNames/Lua sync.
+  - { key: readability-identifier-naming.EnumConstantCase,     value: CamelCase }
+  - { key: readability-identifier-naming.ScopedEnumConstantCase, value: CamelCase }
+
+  # using aliases PascalCase, no _t suffix
+  - { key: readability-identifier-naming.TypedefCase,          value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase,        value: CamelCase }
+
+  # members — private/protected: m_ + PascalCase; public: bare PascalCase.
+  #     Public fields are part of the serialized surface, so conforming
+  #     public names are left alone; the fixer only touches non-conforming ones.
+  - { key: readability-identifier-naming.PrivateMemberCase,     value: CamelCase }
+  - { key: readability-identifier-naming.PrivateMemberPrefix,   value: m_ }
+  - { key: readability-identifier-naming.ProtectedMemberCase,   value: CamelCase }
+  - { key: readability-identifier-naming.ProtectedMemberPrefix, value: m_ }
+  - { key: readability-identifier-naming.PublicMemberCase,      value: CamelCase }
+
+  # static data members — s_ + PascalCase. Class-static `constexpr` fall under the
+  #     ConstexprVariable rule (they keep k), so no ignore-regexp is needed here.
+  - { key: readability-identifier-naming.ClassMemberCase,       value: CamelCase }
+  - { key: readability-identifier-naming.ClassMemberPrefix,     value: s_ }
+
+  # functions / methods PascalCase; begin/end exempt so range-for keeps working
+  - { key: readability-identifier-naming.FunctionCase,         value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase,           value: CamelCase }
+  - { key: readability-identifier-naming.MethodIgnoredRegexp,  value: 'begin|end' }
+
+  # locals / params camelBack; s_ function-local statics exempt (convention is review-only)
+  - { key: readability-identifier-naming.VariableCase,         value: camelBack }
+  - { key: readability-identifier-naming.VariableIgnoredRegexp, value: 's_.*' }
+  - { key: readability-identifier-naming.ParameterCase,        value: camelBack }
+
+  # file-scope mutable globals/statics — g_ prefix REQUIRED. clang-tidy treats a
+  #     file-scope `static` as a global, so those take g_ too (prefer constexpr/anon-namespace
+  #     for file-local constants). File-scope `const` keeps s_ (file-local) / g_ (extern) by
+  #     LINKAGE, not constness; the tool can't require the s_/g_ choice, so it only case-checks
+  #     non-exempt names and the prefix is review-enforced.
+  - { key: readability-identifier-naming.GlobalVariablePrefix, value: g_ }
+  - { key: readability-identifier-naming.GlobalVariableCase,   value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantCase,   value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantIgnoredRegexp, value: 's_.*|g_.*' }
+
+  # constexpr (any scope — local, global, class-static) — k + PascalCase
+  - { key: readability-identifier-naming.ConstexprVariablePrefix, value: k }
+  - { key: readability-identifier-naming.ConstexprVariableCase, value: CamelCase }
+
+  # namespaces + template parameters PascalCase (single letters T/E allowed).
+  #     NOTE: the option is TemplateParameterCase, NOT TemplateCase (the latter is
+  #     silently ignored by clang-tidy 23).
+  #     Namespace exemption: `fs` = std::filesystem alias (test convention).
+  - { key: readability-identifier-naming.NamespaceCase,            value: CamelCase }
+  - { key: readability-identifier-naming.NamespaceIgnoredRegexp,   value: 'fs' }
+  - { key: readability-identifier-naming.TemplateParameterCase,    value: CamelCase }
+
+  # macros UPPER_CASE
+  - { key: readability-identifier-naming.MacroDefinitionCase,  value: UPPER_CASE }
+
+  # Braces: always (id style)
+  - { key: readability-braces-around-statements.ShortStatementLines, value: '0' }

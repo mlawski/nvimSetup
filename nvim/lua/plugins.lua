@@ -84,11 +84,6 @@ return {
         dependencies = {
             { "nvim-lua/plenary.nvim", lazy = true },
         },
-        keys = {
-            { "<leader>-", mode = { "n", "v" }, "<cmd>Yazi<cr>", desc = "Yazi: Open at current file" },
-            { "<leader>cw", "<cmd>Yazi cwd<cr>", desc = "Yazi: Open in working directory" },
-            { "<c-up>", "<cmd>Yazi toggle<cr>", desc = "Yazi: Toggle/resume last session" },
-        },
         opts = {
             open_for_directories = false,
             keymaps = { show_help = "<f1>" },
@@ -100,6 +95,11 @@ return {
         "ibhagwan/fzf-lua",
         cond = vim.fn.has "win32" == 1,
         dependencies = { "nvim-tree/nvim-web-devicons" },
+        opts = {
+            fzf_opts = {
+                ["--layout"] = "reverse",
+            },
+        },
     },
 
     {
@@ -131,29 +131,26 @@ return {
     },
 
     -- Treesitter
+    -- Uses the rewritten `main` branch: no `nvim-treesitter.configs` module and
+    -- no lazy-loading support. Highlighting/indent are enabled per FileType below.
     {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
-        event = "VeryLazy",
         config = function()
-            local ok, configs = pcall(require, "nvim-treesitter.configs")
-            if ok then
-                configs.setup {
-                    ensure_installed = {
-                        "lua",
-                        "vim",
-                        "vimdoc",
-                        "c",
-                        "cpp",
-                        "python",
-                        "rust",
-                        "markdown",
-                        "markdown_inline",
-                    },
-                    highlight = { enable = true },
-                    indent = { enable = true },
-                }
-            end
+            local parsers = {
+                "lua",
+                "vim",
+                "vimdoc",
+                "c",
+                "cpp",
+                "python",
+                "rust",
+                "markdown",
+                "markdown_inline",
+                "fastbuild",
+            }
 
             -- Register FASTBuild as a custom parser (bypasses the "supported languages" list)
             vim.api.nvim_create_autocmd("User", {
@@ -171,22 +168,72 @@ return {
                 end,
             })
 
-            local install_ok, ts = pcall(require, "nvim-treesitter")
-            if install_ok then
-                ts.install { "fastbuild" }
+            -- `tree-sitter build` defaults to MSVC cl.exe on Windows, which is only on
+            -- PATH inside a VS dev shell. Fall back to gcc (MinGW ships its own C
+            -- headers) or clang.
+            if vim.fn.has "win32" == 1 and vim.env.CC == nil and vim.fn.executable "cl" == 0 then
+                for _, cc in ipairs { "gcc", "clang" } do
+                    if vim.fn.executable(cc) == 1 then
+                        vim.env.CC = cc
+                        break
+                    end
+                end
             end
 
-            -- Explicitly start treesitter highlighting for fastbuild files
+            -- Installs only missing parsers (async, no-op when already installed)
+            require("nvim-treesitter").install(parsers)
+
+            local function enable(buf)
+                local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+                if not lang or not vim.tbl_contains(parsers, lang) then
+                    return
+                end
+                if pcall(vim.treesitter.start, buf, lang) then
+                    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end
+            end
+
             vim.api.nvim_create_autocmd("FileType", {
-                pattern = "fastbuild",
+                callback = function(args)
+                    enable(args.buf)
+                end,
+            })
+
+            -- After install/update finishes, enable for buffers that were
+            -- already open (first run: parsers may not have been ready yet).
+            -- Runs after the fastbuild registration autocmd above (FIFO order).
+            vim.api.nvim_create_autocmd("User", {
+                pattern = "TSUpdate",
                 callback = function()
-                    local buf = vim.api.nvim_get_current_buf()
-                    if not vim.treesitter.highlighter.active[buf] then
-                        pcall(vim.treesitter.start)
+                    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                        if vim.api.nvim_buf_is_loaded(buf) then
+                            enable(buf)
+                        end
                     end
                 end,
             })
         end,
+    },
+
+    -- Sticky header showing the enclosing function/class/namespace
+    {
+        "nvim-treesitter/nvim-treesitter-context",
+        event = { "BufReadPost", "BufNewFile" },
+        opts = {
+            max_lines = 3,
+            multiline_threshold = 1,
+        },
+    },
+
+    -- Syntax-aware text objects and motions (keymaps in keymaps.lua)
+    {
+        "nvim-treesitter/nvim-treesitter-textobjects",
+        branch = "main",
+        event = { "BufReadPost", "BufNewFile" },
+        opts = {
+            select = { lookahead = true },
+            move = { set_jumps = true },
+        },
     },
 
     -- Completion (loaded eagerly: lsp.lua needs its capabilities at startup)
@@ -209,6 +256,8 @@ return {
                 preset = "super-tab",
                 ["<CR>"] = { "select_and_accept", "fallback" },
             },
+            -- Show function signature/parameter docs while typing arguments
+            signature = { enabled = true },
         },
     },
 
@@ -287,6 +336,12 @@ return {
                     javascript = { "prettier" },
                     typescript = { "prettier" },
                 },
+                -- Disabled for now: needs a guard so third-party/vendored files
+                -- outside our own code are not reformatted on save.
+                -- format_on_save = {
+                --     timeout_ms = 1000,
+                --     lsp_format = "fallback",
+                -- },
             }
         end,
     },
@@ -397,11 +452,75 @@ return {
         end,
     },
 
+    -- Task runner: build/run tasks with output -> quickfix (make, cmake, cargo, shell, tasks.json, ...)
+    -- All plugins below lazy-load on their commands; keymaps live in keymaps.lua.
+    {
+        "stevearc/overseer.nvim",
+        cmd = { "OverseerRun", "OverseerToggle", "OverseerOpen", "OverseerTaskAction", "OverseerShell" },
+        opts = {},
+    },
+
+    -- CMake integration (configure/build/run targets). Enable when a project needs it.
+    -- {
+    --     "Civitasv/cmake-tools.nvim",
+    --     dependencies = { "nvim-lua/plenary.nvim" },
+    --     ft = { "c", "cpp", "cmake" },
+    --     opts = {},
+    -- },
+
+    -- Diagnostics / references / symbols / quickfix in a nicer list
+    {
+        "folke/trouble.nvim",
+        cmd = "Trouble",
+        opts = {},
+    },
+
+    -- Code outline (classes, functions, members) from LSP / treesitter
+    {
+        "stevearc/aerial.nvim",
+        dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+        cmd = { "AerialToggle", "AerialNavToggle" },
+        opts = {
+            layout = { default_direction = "prefer_right" },
+        },
+    },
+
+    -- Popup with available keybindings after pressing a prefix (e.g. <leader>)
+    {
+        "folke/which-key.nvim",
+        event = "VeryLazy",
+        opts = {
+            spec = {
+                { "<leader>f", group = "Find" },
+                { "<leader>g", group = "Git" },
+                { "<leader>d", group = "Debug / Diff" },
+                { "<leader>c", group = "Code / C++" },
+                { "<leader>o", group = "Overseer (tasks)" },
+                { "<leader>x", group = "Trouble" },
+                { "<leader>m", group = "Markdown" },
+                { "<leader>l", group = "LSP" },
+            },
+        },
+    },
+
+    -- clangd extras: AST view, type hierarchy, symbol info, memory usage
+    {
+        "p00f/clangd_extensions.nvim",
+        ft = { "c", "cpp" },
+        -- keymaps in keymaps.lua are global; `cmd` makes the plugin load on
+        -- first command use in non-C buffers (E492 otherwise)
+        cmd = { "ClangdAST", "ClangdTypeHierarchy", "ClangdSymbolInfo", "ClangdMemoryUsage" },
+        opts = {},
+    },
+
     -- C++ Assist (generate definition from declaration and vice versa)
     {
         "Badhi/nvim-treesitter-cpp-tools",
         dependencies = { "nvim-treesitter/nvim-treesitter" },
         ft = { "cpp", "c" },
+        -- keymaps in keymaps.lua are global; `cmd` makes the plugin load on
+        -- first command use in non-C buffers (E492 otherwise)
+        cmd = { "TSCppImplWrite", "TSCppMakeConcreteClass", "TSCppRuleOf3", "TSCppRuleOf5" },
         config = function()
             require("nt-cpp-tools").setup({
                 preview = {

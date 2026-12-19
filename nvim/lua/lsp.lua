@@ -6,8 +6,15 @@
 local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 -- 2. on_attach – buffer-local keymaps
-local on_attach = function(_, bufnr)
+local on_attach = function(client, bufnr)
     local opts = { noremap = true, silent = true, buffer = bufnr }
+
+    if client:supports_method("textDocument/inlayHint") then
+        vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+        vim.keymap.set("n", "<leader>ih", function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = bufnr }, { bufnr = bufnr })
+        end, { noremap = true, silent = true, buffer = bufnr, desc = "LSP: Toggle inlay hints" })
+    end
 
     vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
     vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
@@ -20,8 +27,9 @@ local on_attach = function(_, bufnr)
     vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
     vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
 
-    vim.keymap.set("n", "<leader>f", function()
-        vim.lsp.buf.format { async = true }
+    -- Format via conform (clang-format, stylua, ruff, ...), LSP as fallback
+    vim.keymap.set({ "n", "v" }, "<leader>f", function()
+        require("conform").format { async = true, lsp_format = "fallback" }
     end, opts)
 
     -- Clangd: Switch between source and header (.cpp / .h)
@@ -73,7 +81,14 @@ vim.lsp.config("lua_ls", {
 })
 
 vim.lsp.config("clangd", {
-    cmd = { resolve_bin("clangd") },
+    cmd = {
+        resolve_bin("clangd"),
+        "--background-index",
+        "--clang-tidy",
+        "--header-insertion=iwyu",
+        "--completion-style=detailed",
+        "--function-arg-placeholders=1",
+    },
     filetypes = { "c", "cpp", "objcpp", "cuda" },
     root_markers = { "compile_commands.json", "compile_flags.txt", ".git" },
     capabilities = capabilities,

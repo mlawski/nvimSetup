@@ -1,0 +1,66 @@
+# 4-space indent, pointer/reference bind to the TYPE (int* p).
+# First-party code only — never run on thirdparty/** or vendor/** (submodules/vendored).
+# Requires clang-format 17+ (SpacesInParens). Check with: clang-format --version
+Language: Cpp
+BasedOnStyle: Microsoft
+
+# --- Indentation: spaces everywhere ---
+UseTab: Never
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4        # public:/private: flush with "class"
+IndentCaseLabels: true          # case indented inside switch
+IndentPPDirectives: None
+NamespaceIndentation: None
+CompactNamespaces: false
+
+# --- Line width ---
+ColumnLimit: 120
+ReflowComments: false           # keep banner comments intact
+
+# --- Braces: attached everywhere, cuddled "} else {" ---
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+
+# --- Spaces: if ( x ), Foo( a, b ), Foo(), a[i], (int)x ---
+SpaceBeforeParens: ControlStatements
+SpacesInParens: Custom
+SpacesInParensOptions:
+  InConditionalStatements: true
+  InCStyleCasts: false
+  InEmptyParentheses: false
+  Other: true
+SpacesInSquareBrackets: false
+SpacesInAngles: Never           # std::list<int>
+SpaceAfterCStyleCast: false
+SpaceBeforeAssignmentOperators: true
+
+# --- Pointers & references: on the type side (int* p, const IdVec3& v) ---
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+# --- Alignment ---
+AlignConsecutiveDeclarations: Consecutive   # IdStr   temp; / IdBounds bounds;
+AlignConsecutiveAssignments: None
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+AlignTrailingComments: true
+
+# --- Includes: precompiled header must stay first ---
+SortIncludes: Never             # change to CaseSensitive once you use IncludeCategories
+IncludeBlocks: Preserve
+
+# --- Constructors ---
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+PackConstructorInitializers: Never
+
+# --- Misc ---
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 2

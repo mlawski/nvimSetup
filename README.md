@@ -7,7 +7,7 @@ This repository contains:
 - automatic installer for Linux (`install_linux.sh`)
 - automatic installer for Windows (`install_windows.ps1`)
 - symlink creation (so Neovim always loads this repo as its config)
-- installation of required CLI tools (ripgrep, fd, fzf)
+- installation of required CLI tools (see the per-OS installer sections below)
 - plugin management via **lazy.nvim**
 - ready-to-use IDE setup for **C++**, **Lua**, **Python**, **Rust**, and **FASTBuild** (`.bff`)
 - **DAP** debugging support for **C/C++**, **Rust** (`codelldb`) and **Python** (`debugpy`) via `nvim-dap` / `nvim-dap-ui`
@@ -24,7 +24,6 @@ This repository contains:
     - `keymaps.lua`: Custom keybindings.
     - `plugins.lua`: Configuration for plugin management.
     - `lsp.lua`: LSP (Language Server Protocol) setup.
-    - `utils.lua`: Helper functions (safe require, keymap wrapper, OS detection).
 - `install_linux.sh`: Shell script for automated installation on Linux systems.
 - `install_windows.ps1`: PowerShell script for automated installation on Windows systems.
 
@@ -43,6 +42,7 @@ This repository contains:
 - **C++ Development Tools**:
   - Out-of-class definition and Rule of 3/5 generation via **nvim-treesitter-cpp-tools**
   - Native header/source file switching via `clangd`
+  - AST, type hierarchy, symbol info, and memory usage via **clangd_extensions**
 - Fuzzy finding for fast file and buffer navigation (selected automatically per OS, same keymaps):
   - Linux/macOS: **Telescope** (with native FZF speedup, requires `make`)
   - Windows: **fzf-lua**
@@ -52,8 +52,14 @@ This repository contains:
 - **Automatic tool installation** (LSP servers + stylua, clang-format, ruff, prettier) via Mason Tool Installer
 - **neo-tree** file explorer
 - **Treesitter** for advanced syntax highlighting and code structure
+- **treesitter-context** sticky header — shows the enclosing scope at the top, `[x` jumps to it
+- **treesitter-textobjects** — text objects (`af`/`if`, `ac`/`ic`, `aa`/`ia`) and motions (`[f`/`]f`, `[k`/`]k`)
 - **FASTBuild** (`.bff`) support via custom tree-sitter parser with query-based syntax highlighting
 - **conform.nvim** for multi-language formatting (`clang-format`, `stylua`, `ruff`, `rustfmt`, `prettier`)
+- **overseer** task runner (build/run tasks from inside Neovim)
+- **trouble** — diagnostics, symbols, and quickfix lists in a single UI
+- **aerial** — code outline (toggle with `<leader>a`)
+- **which-key** — keybinding hints, including a buffer-local view (`<leader>?`)
 - **gitsigns** for inline Git blame and hunk management
 - **vim-fugitive + diffview** for advanced Git integration
 - **lualine** statusline
@@ -78,17 +84,7 @@ powershell -ExecutionPolicy Bypass -File install_windows.ps1
 
 This will:
 - create a symlink at `%LOCALAPPDATA%\nvim` -> `nvimSetup\nvim`
-- install tools via Scoop (if available):
-  - git
-  - ripgrep
-  - fd
-  - fzf
-  - neovim
-  - lua-language-server
-  - LLVM (clangd + clang-format)
-  - stylua
-  - python + ruff
-   - JetBrainsMono Nerd Font
+- install the required tools via Scoop (if available) — see `install_windows.ps1` for the full list (notable: the tree-sitter CLI, needed to compile parsers)
 - clone & link `tree-sitter-fastbuild` queries into `nvim/after/queries/fastbuild`
 - prepare Neovim for first launch
 
@@ -106,10 +102,7 @@ cd nvimSetup
 chmod +x install_linux.sh
 ./install_linux.sh
 ```
-- installs ripgrep, fd, fzf
-- installs clangd, clang-format
-- installs stylua, ruff
-- installs Nerd Fonts
+- installs the required tools — see `install_linux.sh` for the full list (notable: the tree-sitter CLI, needed to compile parsers)
 - clones `tree-sitter-fastbuild` and creates symlinks in `nvim/after/queries/fastbuild`
 
 Once the installer finishes, simply run:
@@ -125,6 +118,7 @@ nvim
 - **Neovim** 0.11+ (required — the LSP configs use the built-in `vim.lsp.config` / `vim.lsp.enable` API)
 - **Git**
 - A **Nerd Font** compatible terminal (e.g., JetBrainsMono Nerd Font)
+- **tree-sitter CLI ≥ 0.26.1** (package-manager build, not npm) and a **C compiler** — required to compile tree-sitter parsers on first run / `:TSUpdate` (both installers install the CLI)
 - **Rust toolchain** (`rustup` / `cargo`) — only for Rust development (builds and clippy checks)
 
 ---
@@ -148,7 +142,11 @@ nvim
 | Toggle Neotree | `<leader>e` |
 | Next buffer | `<Tab>` |
 | Previous buffer | `<S-Tab>` |
-| Close buffer | `<leader>c` |
+| Close buffer | `<leader>cc` |
+| Open Yazi at current file | `<leader>-` |
+| Open Yazi in working directory | `<leader>cw` |
+| Toggle/resume Yazi | `<C-Up>` |
+| Show buffer-local keymaps (which-key) | `<leader>?` |
 
 ### LSP & Diagnostics
 | Action | Key |
@@ -164,6 +162,7 @@ nvim
 | Prev Diagnostic | `[d` |
 | Next Diagnostic | `]d` |
 | Switch source/header (.h/.cpp) | `<leader>lh` |
+| Toggle inlay hints | `<leader>ih` |
 
 ### Completion (blink.cmp)
 | Action | Key |
@@ -184,6 +183,34 @@ All insert-mode. When a snippet with tab-stops is active, `<Tab>` / `<S-Tab>` ju
 | Implement pure virtual functions | `<leader>cpc` | Normal |
 | Generate Rule of 3 | `<leader>c3` | Visual |
 | Generate Rule of 5 | `<leader>c5` | Visual |
+| Show AST (line/selection) | `<leader>cx` | Normal + Visual |
+| Type hierarchy | `<leader>ct` | Normal |
+| Symbol info | `<leader>ci` | Normal |
+| Memory usage | `<leader>cm` | Normal |
+
+### Treesitter
+| Action | Key | Mode |
+| :--- | :--- | :--- |
+| Jump to enclosing context (sticky header) | `[x` | Normal |
+| Text object: function | `af` / `if` | Visual / operator-pending |
+| Text object: class | `ac` / `ic` | Visual / operator-pending |
+| Text object: parameter | `aa` / `ia` | Visual / operator-pending |
+| Next / previous function | `]f` / `[f` | Normal / Visual / operator-pending |
+| Next / previous class | `]k` / `[k` | Normal / Visual / operator-pending |
+
+### Tools (Overseer, Trouble, Aerial)
+| Action | Key |
+| :--- | :--- |
+| Overseer: Run task | `<leader>or` |
+| Overseer: Toggle task list | `<leader>ot` |
+| Overseer: Task action | `<leader>oa` |
+| Trouble: Workspace diagnostics | `<leader>xx` |
+| Trouble: Buffer diagnostics | `<leader>xb` |
+| Trouble: Symbols | `<leader>xs` |
+| Trouble: LSP defs/refs | `<leader>xr` |
+| Trouble: Quickfix list | `<leader>xq` |
+| Aerial: Toggle outline | `<leader>a` |
+| Aerial: Floating nav | `<leader>A` |
 
 ### Git & Diffview
 | Action | Key |
@@ -222,16 +249,16 @@ All insert-mode. When a snippet with tab-stops is active, `<Tab>` / `<S-Tab>` ju
 ## 🛠️ LSP Support
 
 ### C / C++
-Uses `clangd` for diagnostics, completion, and source/header navigation. Formatted automatically with `clang-format`.
+Uses `clangd` (with `--background-index`, `--clang-tidy`, `--header-insertion=iwyu`, `--completion-style=detailed`, `--function-arg-placeholders`) for diagnostics, completion, and source/header navigation. Format with `<leader>f` (conform → `clang-format`). Inlay hints are enabled by default; toggle with `<leader>ih`.
 
 ### Lua
-Uses `lua_ls` (Lua Language Server). Formatted automatically with `stylua`.
+Uses `lua_ls` (Lua Language Server). Format with `<leader>f` (conform → `stylua`).
 
 ### Python
-Uses `pyright` for type checking and IntelliSense. Formatted automatically with `ruff`.
+Uses `pyright` for type checking and IntelliSense. Format with `<leader>f` (conform → `ruff`).
 
 ### Rust
-Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Formatted automatically with `rustfmt` — this ships with the Rust toolchain (install via `rustup component add rustfmt`; it is not installed by Mason).
+Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Format with `<leader>f` (conform → `rustfmt`); `rustfmt` ships with the Rust toolchain (install via `rustup component add rustfmt`; it is not installed by Mason).
 
 ### FASTBuild (`.bff`)
 Syntax highlighting powered by a custom tree-sitter parser (`tree-sitter-fastbuild`). Installed automatically during setup via both the Linux and Windows installers.

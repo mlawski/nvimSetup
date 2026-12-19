@@ -1,0 +1,54 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# C++ sources: 4-space indent
+[*.{cpp,h,hpp,inl,c,cc,cxx}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# Shaders: 4-space indent
+[*.{glsl,hlsl,vert,frag,comp}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# Data / scripts: spaces
+[*.{lua,json,md,yml,yaml,cmake}]
+indent_style = space
+indent_size = 4
+
+[CMakeLists.txt]
+indent_style = space
+indent_size = 4
+
+# Markdown: trailing spaces are meaningful
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles require tabs
+[{Makefile,*.mk}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# Third-party code (thirdparty/**, vendor/**: submodules + vendored) — editors must not
+# auto-modify it: no whitespace trimming, no forced final newline, no line-length limits.
+[thirdparty/**]
+trim_trailing_whitespace = false
+insert_final_newline = false
+max_line_length = off
+
+[vendor/**]
+trim_trailing_whitespace = false
+insert_final_newline = false
+max_line_length = off
