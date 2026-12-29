@@ -85,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File install_windows.ps1
 This will:
 - create a symlink at `%LOCALAPPDATA%\nvim` -> `nvimSetup\nvim`
 - install the required tools via Scoop (if available) — see `install_windows.ps1` for the full list (notable: the tree-sitter CLI, needed to compile parsers)
-- clone & link `tree-sitter-fastbuild` queries into `nvim/after/queries/fastbuild`
+- remove the legacy `tree-sitter-fastbuild` query junction (nvim-treesitter now installs the queries itself from the grammar repo)
 - prepare Neovim for first launch
 
 Then run:
@@ -102,8 +102,8 @@ cd nvimSetup
 chmod +x install_linux.sh
 ./install_linux.sh
 ```
-- installs the required tools — see `install_linux.sh` for the full list (notable: the tree-sitter CLI, needed to compile parsers)
-- clones `tree-sitter-fastbuild` and creates symlinks in `nvim/after/queries/fastbuild`
+- installs the required tools — see `install_linux.sh` for the full list (notable: the Rust toolchain + cargo-built tree-sitter CLI, needed to compile parsers)
+- removes the legacy `tree-sitter-fastbuild` query symlinks (nvim-treesitter now installs the queries itself from the grammar repo)
 
 Once the installer finishes, simply run:
 ```
@@ -118,8 +118,10 @@ nvim
 - **Neovim** 0.11+ (required — the LSP configs use the built-in `vim.lsp.config` / `vim.lsp.enable` API)
 - **Git**
 - A **Nerd Font** compatible terminal (e.g., JetBrainsMono Nerd Font)
-- **tree-sitter CLI ≥ 0.26.1** (package-manager build, not npm) and a **C compiler** — required to compile tree-sitter parsers on first run / `:TSUpdate` (both installers install the CLI)
-- **Rust toolchain** (`rustup` / `cargo`) — only for Rust development (builds and clippy checks)
+- **tree-sitter CLI ≥ 0.26.1** (cargo build — not npm, not the distro package, which lags behind) and a **C compiler** — required to compile tree-sitter parsers on first run / `:TSUpdate`. The Linux installer builds it via `cargo install tree-sitter-cli --locked` (latest stable); Windows installs it via Scoop.
+- **Rust toolchain** (`rustup` / `cargo`) — hard dependency: builds the tree-sitter CLI on Linux (the installer installs rustup when missing) and is also used for Rust development (builds, clippy, `rustfmt`)
+
+> **Upgrading from an older setup?** If you previously installed tree-sitter via your distro package manager, remove it (`apt remove tree-sitter-cli` / `dnf remove tree-sitter` / `pacman -R tree-sitter-cli`) so it doesn't shadow `~/.cargo/bin/tree-sitter` — check with `which -a tree-sitter`. The Linux installer offers to remove it during setup (you can also keep it if `~/.cargo/bin` comes first on PATH).
 
 ---
 
@@ -261,7 +263,7 @@ Uses `pyright` for type checking and IntelliSense. Format with `<leader>f` (conf
 Uses `rust-analyzer` for diagnostics, completion, and refactoring (with clippy checks on save). Format with `<leader>f` (conform → `rustfmt`); `rustfmt` ships with the Rust toolchain (install via `rustup component add rustfmt`; it is not installed by Mason).
 
 ### FASTBuild (`.bff`)
-Syntax highlighting powered by a custom tree-sitter parser (`tree-sitter-fastbuild`). Installed automatically during setup via both the Linux and Windows installers.
+Syntax highlighting powered by a custom tree-sitter parser (`mlawski/tree-sitter-fastbuild`, revision-pinned in `nvim/lua/plugins.lua`). Parser and queries are installed automatically on first launch / `:TSUpdate` — the queries are copied from the same revision-pinned repo, so they always match the grammar.
 
 ---
 

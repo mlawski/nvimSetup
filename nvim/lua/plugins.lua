@@ -158,8 +158,12 @@ return {
                 callback = function()
                     require("nvim-treesitter.parsers").fastbuild = {
                         install_info = {
-                            url = "https://github.com/pinbraerts/tree-sitter-fastbuild.git",
+                            url = "https://github.com/mlawski/tree-sitter-fastbuild.git",
                             branch = "main",
+                            -- Bump the pin to rebuild the parser (and refresh the
+                            -- queries copied from the same repo) on :TSUpdate.
+                            revision = "24ab6cd58699139cb2fda476808ff58f7010fe81",
+                            queries = "queries/fastbuild",
                             files = { "src/parser.c", "src/scanner.c" },
                             generate_requires_npm = false,
                             requires_generate_from_grammar = false,

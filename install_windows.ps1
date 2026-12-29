@@ -47,20 +47,13 @@ if (Get-Command scoop -ErrorAction SilentlyContinue) {
     Write-Host 'iwr -useb get.scoop.sh | iex'
 }
 
-# FASTBuild (.bff) tree-sitter queries
-Write-Host "Setting up FASTBuild tree-sitter queries..."
-$fastbuildTsDir = Join-Path $env:USERPROFILE ".cache\tree-sitter-fastbuild"
-if (-not (Test-Path $fastbuildTsDir)) {
-    git clone --depth 1 https://github.com/pinbraerts/tree-sitter-fastbuild.git $fastbuildTsDir
-} else {
-    git -C $fastbuildTsDir pull --ff-only
+# FASTBuild (.bff) queries are now installed by nvim-treesitter from the grammar repo.
+# Remove the legacy junction if present - it would shadow the installed queries.
+$legacyQueries = Join-Path $repoConfigPath "after\queries\fastbuild"
+$legacyItem = Get-Item $legacyQueries -Force -ErrorAction SilentlyContinue
+if ($legacyItem -and ($legacyItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+    Write-Host "Removing legacy FASTBuild query junction..."
+    $legacyItem.Delete()
 }
-
-$queriesDest = Join-Path $repoConfigPath "after\queries\fastbuild"
-New-Item -ItemType Directory -Path (Split-Path $queriesDest -Parent) -Force | Out-Null
-if (Test-Path $queriesDest) {
-    Remove-Item $queriesDest -Force -Recurse
-}
-New-Item -ItemType Junction -Path $queriesDest -Target (Join-Path $fastbuildTsDir "queries\fastbuild") | Out-Null
 
 Write-Host "Installation complete - launch Neovim."
